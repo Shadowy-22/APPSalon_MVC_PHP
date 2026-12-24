@@ -1,53 +1,127 @@
-# Summary
+# AppSalon
 
-This a full-stack project made with the MVC Architecture Pattern, PHP, SCSS and Active Record. Its purpose was to create an App with an easy and intuitive management of appointments with a complete CRUD system for a Beauty Salon Administrator and for the clients, who can assign themselves (within the limits stablished) new appointments if they are registered and confirmed via E-mail and Token. 
-Both sides of the App are protected and restricted the access depending of the permissions assigned via the Database Administrator.
+**Appointment booking for a hair salon.** Clients pick their services, a day and a time in three steps, and the salon sees its appointments for each day.
 
+A practice project written in PHP without a framework, from the database to the screen.
 
-## Client Side - Creating a New Appointment
+> The interface is in Spanish.
 
-Therefore, the APP has a Sign-up and Login system with their respective form validations for the new users:  
+![Choosing services](docs/img/services.webp)
 
-![image](https://github.com/Shadowy-22/APPSalon_MVC_PHP/assets/119075581/f2c555bc-f074-4f9a-87ce-d0146fa03db2)
+| 1. Date and time | 2. Summary | 3. Confirmation |
+|---|---|---|
+| ![Date and time](docs/img/date.webp) | ![Summary](docs/img/summary.webp) | ![Confirmation](docs/img/confirmed.webp) |
 
-![image](https://github.com/Shadowy-22/APPSalon_MVC_PHP/assets/119075581/4ad947fc-bb2a-4c14-bb18-9d081648235e)
+| Appointments of the day (admin) | Services (admin) |
+|---|---|
+| ![Appointments](docs/img/admin-appointments.webp) | ![Services](docs/img/admin-services.webp) |
 
-Once they're registered and confirmed, they can create a new appointments for the Salon: 
+*Screenshots use made-up test data.*
 
-1- First, within the APP itself, they can select the services that they want :
+## What it does
 
-![image](https://github.com/Shadowy-22/APPSalon_MVC_PHP/assets/119075581/bd2f0ab9-4b3b-4f23-979d-34f309a0c446)
+| Role | What they can do |
+|---|---|
+| **Client** | Signs up, confirms the account by email, recovers the password and books appointments with one or more services |
+| **Administrator** | Sees the appointments of any day with the client's details and the total, cancels them, and manages services and prices |
 
-2- Second, they can select the hour and day of the appointment:
+Appointments can be booked from the next day on, Monday to Friday, from 10:00 to 18:59.
 
-![image](https://github.com/Shadowy-22/APPSalon_MVC_PHP/assets/119075581/c2565d2a-8f89-4794-b99d-4c1c2decead0)
+## Tech stack
 
-3- And after that they can see a summary of the appointment:
+- **Backend:** PHP 8, MySQL, PHPMailer
+- **Frontend:** JavaScript, SASS, Gulp
 
-![image](https://github.com/Shadowy-22/APPSalon_MVC_PHP/assets/119075581/5c0cfc2a-dbfe-44e0-b27e-31b0a731c362)
+## How it is built
 
-![image](https://github.com/Shadowy-22/APPSalon_MVC_PHP/assets/119075581/eb96e516-7b42-414f-8e0b-677e97feab5e)
+- **MVC without a framework.** The router, the controllers and the data access with Active Record are part of the project.
+- **The booking page talks to a JSON API.** It loads the services and saves the appointment without leaving the page.
+- **The server has the last word.** The browser checks the date, the time and the services to help the user, and the server checks them again before saving.
 
-</br>
+## Data model
 
-## Admin Side
+```mermaid
+erDiagram
+    usuarios ||--o{ citas : books
+    citas ||--|{ citas_servicios : includes
+    servicios ||--o{ citas_servicios : "is in"
 
-That's for the client-side part of the app, now for the Administrator side, they have a complete CRUD to manage the existing and new services and to check the upcoming or previous appointments:
+    usuarios {
+        int id
+        string nombre
+        string email
+        bool admin
+        bool confirmado
+        string token
+    }
+    citas {
+        int id
+        date fecha
+        time hora
+        int usuarioId
+    }
+    servicios {
+        int id
+        string nombre
+        decimal precio
+    }
+    citas_servicios {
+        int citaId
+        int servicioId
+    }
+```
 
-They can filter them by date:
+An appointment (`citas`) belongs to one client and can include several services.
 
-![image](https://github.com/Shadowy-22/APPSalon_MVC_PHP/assets/119075581/13b63610-d555-4f75-bd44-46b6c30afc02)
+## Security
 
-And have all the contact information of the client, with the ability to delete the appointment in case it has to be cancelled:
+- Every query keeps the SQL and the user's data apart, which prevents SQL injection.
+- Appointments are saved for the logged-in user, never for an ID sent by the browser, and only administrators can delete them.
+- Passwords are stored hashed, and the links sent by email carry a random token that works only once.
+- Everything typed by a user is escaped before being shown.
 
-![image](https://github.com/Shadowy-22/APPSalon_MVC_PHP/assets/119075581/895ea43e-fb4a-4fbd-9e68-2c22f2ced18e)
+## Run it locally
 
-And lastly, as it was mentioned previously, they can Create new services or Update, Read or Delete existing services for the Beauty Salon.
+You need PHP 8.2 or later, Composer and MySQL 8. The compiled CSS and JavaScript are included, so Node.js is only needed to change them.
 
-![image](https://github.com/Shadowy-22/APPSalon_MVC_PHP/assets/119075581/0830a12e-71b4-4f87-a843-d3830d1e0080)
+1. Install the dependencies:
 
-![image](https://github.com/Shadowy-22/APPSalon_MVC_PHP/assets/119075581/e21aebcb-32d5-4093-842e-d20e8d39c836)
+   ```bash
+   composer install
+   ```
 
+2. Create the database and load the sample data:
 
+   ```bash
+   mysql -u root -p --default-character-set=utf8mb4 -e "source database/schema.sql"
+   mysql -u root -p --default-character-set=utf8mb4 -e "source database/seed.sql"
+   ```
 
+3. Copy `includes/.env.example` to `includes/.env` and fill in the database user and password. The email settings are only needed to create accounts and recover passwords, and can come from a test inbox such as Mailtrap.
 
+4. Start the server and open http://localhost:3000:
+
+   ```bash
+   php -S localhost:3000 -t public
+   ```
+
+## Try it
+
+The sample data includes these accounts, all with the password `demo1234`:
+
+| Account | Role |
+|---|---|
+| `admin@example.com` | Administrator |
+| `cliente@example.com` | Client |
+
+1. Log in as the client, pick one or more services, choose a weekday from tomorrow on and confirm the appointment.
+2. Log out and log in as the administrator.
+3. Search for the day you chose: the appointment is there, with the client's details and the total.
+4. Open **Ver Servicios** to add, edit or delete services.
+
+To change the styles or scripts, run `npm install` and `npm run dev`, which rebuilds them on every change.
+
+## Known limits
+
+- It does not check whether two appointments overlap: the salon sees them all and sorts them out.
+- It has no automated tests yet.
