@@ -28,7 +28,7 @@ class Email {
         $mail->Password = $_ENV['EMAIL_PASSWORD'];
 
         $mail->setFrom('cuentas@appsalon.com');
-        $mail->addAddress('cuentas@appsalon.com', 'AppSalon.com');
+        $mail->addAddress($this->email, $this->nombre);
         $mail->Subject = 'Confirma tu cuenta';
         
         // Set HTML
@@ -36,7 +36,7 @@ class Email {
         $mail->CharSet = "UTF-8";
 
         $contenido = "<html>";
-        $contenido .= "<p><strong>Hola " . $this->nombre. "</strong> Has creado tu cuenta en App Salon, solo debes confirmarla presionando en el siguiente enlace</p>";
+        $contenido .= "<p><strong>Hola " . s($this->nombre) . "</strong> Has creado tu cuenta en App Salon, solo debes confirmarla presionando en el siguiente enlace</p>";
         $contenido .= "<p>Presiona aqui: <a href='" . $_ENV['APP_URL'] . "/confirmar-cuenta?token=". $this->token ."'>Confirmar Cuenta</a></p>";
         $contenido .= "<p>Si tu no solicitaste este cambio, puedes ignorar el mensaje</p>";
         $contenido .= "</html>";
@@ -57,7 +57,7 @@ class Email {
         $mail->Password = $_ENV['EMAIL_PASSWORD'];
 
         $mail->setFrom('cuentas@appsalon.com');
-        $mail->addAddress('cuentas@appsalon.com', 'AppSalon.com');
+        $mail->addAddress($this->email, $this->nombre);
         $mail->Subject = 'Reestablece tu Password';
         
         // Set HTML
@@ -65,7 +65,7 @@ class Email {
         $mail->CharSet = "UTF-8";
 
         $contenido = "<html>";
-        $contenido .= "<p><strong>Hola " . $this->nombre . "</strong> ¿Has olvidado tu password de App Salon? Recuperar tu cuenta presionando en el siguiente enlace</p>";
+        $contenido .= "<p><strong>Hola " . s($this->nombre) . "</strong> ¿Has olvidado tu password de App Salon? Recuperar tu cuenta presionando en el siguiente enlace</p>";
         $contenido .= "<p>Presiona aqui: <a href='" . $_ENV['APP_URL'] . "/recuperar?token=". $this->token ."'>Reestablecer Password</a></p>";
         $contenido .= "<p>Si no solicitaste este cambio, puedes ignorar el mensaje</p>";
         $contenido .= "</html>";

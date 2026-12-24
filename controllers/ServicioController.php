@@ -7,8 +7,6 @@ use Model\Servicio;
 
 class ServicioController{
     public static function index(Router $router) {
-        session_start();
-
         isAdmin();
 
         $servicios = Servicio::all();
@@ -20,22 +18,23 @@ class ServicioController{
     }
 
     public static function crear(Router $router) {
-        session_start();
-
         isAdmin();
 
         $servicio = new Servicio;
         $alertas = [];
 
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $servicio->sincronizar($_POST);
+            $servicio->sincronizar([
+                'nombre' => $_POST['nombre'] ?? '',
+                'precio' => $_POST['precio'] ?? ''
+            ]);
 
             // Validación
             $alertas = $servicio->validar();
 
             if(empty($alertas)) {
                 $servicio->guardar();
-                header('Location: /servicios');
+                redirigir('/servicios');
             }
         }
 
@@ -47,29 +46,29 @@ class ServicioController{
     }
 
     public static function actualizar(Router $router) {
-        session_start();
-
         isAdmin();
 
-        $id = s($_GET["id"]);
+        $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
+        $servicio = $id ? Servicio::find($id) : null;
 
-        if(!is_numeric($id) || !Servicio::find($id)){
-            header('Location: /servicios');
+        if(!$servicio) {
+            redirigir('/servicios');
         }
-
-        $servicio = Servicio::find($id);
 
         $alertas = [];
 
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-            $servicio->sincronizar($_POST);
+            $servicio->sincronizar([
+                'nombre' => $_POST['nombre'] ?? '',
+                'precio' => $_POST['precio'] ?? ''
+            ]);
 
             $alertas = $servicio->validar();
 
             if(empty($alertas)){
                 $servicio->guardar();
-                header('Location: /servicios');
+                redirigir('/servicios');
             }
         }
 
@@ -81,14 +80,16 @@ class ServicioController{
     }
 
     public static function eliminar() {
-        session_start();
         isAdmin();
 
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
-            $id = $_POST['id'];
-            $servicio = Servicio::find($id);
-            $servicio->eliminar();
-            header('Location: /servicios');
+            $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
+            $servicio = $id ? Servicio::find($id) : null;
+
+            if($servicio) {
+                $servicio->eliminar();
+            }
+            redirigir('/servicios');
         }
     }
 }

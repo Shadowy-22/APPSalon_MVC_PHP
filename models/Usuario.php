@@ -96,9 +96,9 @@ class Usuario extends ActiveRecord {
 
     // Revisa si el usuario ya existe
     public function existeUsuario() {
-        $query = "SELECT * FROM " . self::$tabla . " WHERE email = '" . $this->email . "' LIMIT 1";
+        $query = "SELECT * FROM " . self::$tabla . " WHERE email = ? LIMIT 1";
 
-        $resultado = self::$db->query($query);
+        $resultado = self::ejecutar($query, [$this->email]);
 
         if($resultado->num_rows) {
             self::$alertas['error'][] = 'El usuario ya está registrado';
@@ -113,7 +113,7 @@ class Usuario extends ActiveRecord {
     }
 
     public function crearToken() {        
-        $this->token = uniqid();
+        $this->token = bin2hex(random_bytes(16));
     }
 
     public function verifyPasswordAndVerification($password) {

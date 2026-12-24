@@ -11,7 +11,7 @@
                 type="date"
                 id="fecha"
                 name="fecha"
-                value="<?php echo $fecha; ?>"
+                value="<?php echo s($fecha); ?>"
             />
         </div>
     </form>
@@ -33,11 +33,11 @@
                     $idCita = $cita->id;
         ?>
                     <li>
-                        <p>ID: <span><?php echo $cita->id ?></p>
-                        <p>Hora: <span><?php echo $cita->hora ?></p>
-                        <p>Cliente: <span><?php echo $cita->cliente ?></p>
-                        <p>Email: <span><?php echo $cita->email ?></p>
-                        <p>Telefono: <span><?php echo $cita->telefono ?></p>
+                        <p>ID: <span><?php echo s($cita->id) ?></span></p>
+                        <p>Hora: <span><?php echo s($cita->hora) ?></span></p>
+                        <p>Cliente: <span><?php echo s($cita->cliente) ?></span></p>
+                        <p>Email: <span><?php echo s($cita->email) ?></span></p>
+                        <p>Telefono: <span><?php echo s($cita->telefono) ?></span></p>
                         
                         <h3>Servicios</h3>
                 <?php 
@@ -45,7 +45,7 @@
                     $total += $cita->precio;
                 ?>
                 
-                        <p class="servicio"><?php echo $cita->servicio . " $" . $cita->precio;  ?></p>
+                        <p class="servicio"><?php echo s($cita->servicio . " $" . $cita->precio);  ?></p>
 
                 <?php
                     $actual = $cita->id;
@@ -66,6 +66,6 @@
 
 <?php
     $script = "
-        <script src='build/js/buscador.js'/></script>
+        <script src='build/js/buscador.js'></script>
     ";
 ?>

@@ -7,16 +7,14 @@ use MVC\Router;
 
 class AdminController {
     public static function index(Router $router){
-        session_start();
-
         isAdmin();
 
         $fecha = $_GET['fecha'] ?? date('Y-m-d');
-        $intFechas = array_map('intval', explode('-', $fecha));
+        $fechaValida = \DateTime::createFromFormat('!Y-m-d', $fecha);
 
-        if( !checkdate($intFechas[1], $intFechas[2], $intFechas[0]) ){
-            header('Location: /404');
-        };
+        if( !$fechaValida || $fechaValida->format('Y-m-d') !== $fecha ){
+            redirigir('/admin');
+        }
 
         // Consultar la Base de Datos
         $consulta = "SELECT citas.id, citas.hora, CONCAT( usuarios.nombre, ' ', usuarios.apellido) as cliente, ";
@@ -28,9 +26,9 @@ class AdminController {
         $consulta .= " ON citas_servicios.citaId=citas.id ";
         $consulta .= " LEFT OUTER JOIN servicios ";
         $consulta .= " ON servicios.id=citas_servicios.servicioId ";
-        $consulta .= " WHERE fecha =  '$fecha' ";
+        $consulta .= " WHERE fecha = ? ";
 
-        $citas = AdminCita::SQL($consulta);
+        $citas = AdminCita::SQL($consulta, [$fecha]);
 
         $router->render('admin/index', [
             'nombre' => $_SESSION['nombre'],

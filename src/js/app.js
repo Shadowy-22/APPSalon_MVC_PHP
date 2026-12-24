@@ -3,7 +3,6 @@ const pasoInicial = 1;
 const pasoFinal = 3;
 
 const cita = {
-    id: '',
     nombre: '',
     fecha: '',
     hora: '',
@@ -23,7 +22,6 @@ function iniciarApp() {
 
     consultarAPI(); // Consulta la API en el backend de PHP
 
-    idCliente();
     nombreCliente(); // Añade el nombre del cliente al objeto de cita
     seleccionarFecha(); // Añade la fecha de la cita en el objeto
     seleccionarHora(); // Añade la hora de la cita en el objeto
@@ -172,10 +170,6 @@ function seleccionarServicio(servicio) {
     // console.log(cita);
 }
 
-function idCliente() {
-    selecId = document.querySelector('#id')
-    cita.id = parseInt(selecId.value);
-}
 function nombreCliente() {
     cita.nombre = document.querySelector('#nombre').value;
 }
@@ -289,18 +283,15 @@ function mostrarResumen() {
     resumen.appendChild(headingCita);
 
     const nombreCliente = document.createElement('P');
-    nombreCliente.innerHTML = `<span>Nombre:</span> ${nombre}`;
+    nombreCliente.innerHTML = '<span>Nombre:</span> ';
+    nombreCliente.append(nombre); // Como texto, para no interpretar HTML
 
     // Formatear la fecha en español
-    const fechaObj = new Date(fecha);
-    const mes = fechaObj.getMonth();
-    const dia = fechaObj.getDate() + 2;
-    const year = fechaObj.getFullYear();
+    // Con la hora, JavaScript usa la zona horaria local y el día no se corre
+    const fechaObj = new Date(`${fecha}T00:00:00`);
 
-    const fechaUTC = new Date( Date.UTC(year, mes, dia));
-    
     const opciones = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'}
-    const fechaFormateada = fechaUTC.toLocaleDateString('es-MX', opciones);
+    const fechaFormateada = fechaObj.toLocaleDateString('es-MX', opciones);
 
     const fechaCita = document.createElement('P');
     fechaCita.innerHTML = `<span>Fecha:</span> ${fechaFormateada}`;
@@ -323,19 +314,16 @@ function mostrarResumen() {
 
 async function reservarCita() {
     
-    const { nombre, fecha, hora, servicios, id } = cita;
+    const { fecha, hora, servicios } = cita;
 
     const idServicios = servicios.map( servicio => servicio.id );
-    // console.log(idServicios);
 
     const datos = new FormData();
     
     datos.append('fecha', fecha);
     datos.append('hora', hora );
-    datos.append('usuarioId', id);
     datos.append('servicios', idServicios);
 
-    // console.log([...datos]);
 
     try {
         // Petición hacia la api
@@ -346,8 +334,6 @@ async function reservarCita() {
         });
 
         const resultado = await respuesta.json();
-        console.log(resultado);
-        
         if(resultado.resultado) {
             Swal.fire({
                 icon: 'success',
@@ -359,6 +345,8 @@ async function reservarCita() {
                     window.location.reload();
                 }, 3000);
             })
+        } else {
+            throw new Error('El servidor rechazó la cita');
         }
     } catch (error) {
         Swal.fire({
@@ -367,8 +355,4 @@ async function reservarCita() {
             text: 'Hubo un error al guardar la cita'
         })
     }
-
-    
-    // console.log([...datos]);
-
 }

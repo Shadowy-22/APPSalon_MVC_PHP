@@ -18,6 +18,16 @@ class Servicio extends ActiveRecord {
       $this->precio = $args['precio'] ?? '';   
     }
 
+    // Comprueba que todos los ids sean de servicios reales
+    public static function existenTodos($ids) : bool {
+        foreach($ids as $id) {
+            if(!filter_var($id, FILTER_VALIDATE_INT) || !self::find($id)) {
+                return false;
+            }
+        }
+        return count($ids) > 0;
+    }
+
     public function validar() {
         if(!$this->nombre){
             self::$alertas['error'][] = "El Nombre del Servicio es Obligatorio";

@@ -26,7 +26,7 @@
                 id="nombre" 
                 type="text"
                 placeholder="Tu Nombre"
-                value="<?php echo $nombre; ?>"
+                value="<?php echo s($nombre); ?>"
                 disabled
                 />
             </div>
@@ -47,7 +47,6 @@
                 type="time"
                 />
             </div>
-            <input type="hidden" id="id" value="<?php echo $id; ?>">
         </form>
     </div>
     <div id="paso-3" class="seccion contenido-resumen">

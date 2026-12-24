@@ -26,7 +26,8 @@ class LoginController {
                     // Verificar que el usuario esté confirmado
                     if ( $usuario->verifyPasswordAndVerification($auth->password) ) {
                         // Autenticar el usuario
-                        session_start();
+                        iniciarSesion();
+                        session_regenerate_id(true);
 
                         $_SESSION['id'] = $usuario->id;
                         $_SESSION['nombre'] = $usuario->nombre . " " . $usuario->apellido;
@@ -36,10 +37,10 @@ class LoginController {
                         // Redireccionamiento
                         if($usuario->admin === '1'){
                             $_SESSION['admin'] = $usuario->admin ?? null;
-                            header('Location: /admin');
+                            redirigir('/admin');
                         } else {
-                            header('Location: /cita');
-                        };
+                            redirigir('/cita');
+                        }
                     }
                     
                 } else {
@@ -56,11 +57,12 @@ class LoginController {
     }
 
     public static function logout() {
-        session_start();
+        iniciarSesion();
 
         $_SESSION = [];
+        session_destroy();
 
-        header('Location: /');
+        redirigir('/');
     }
 
     public static function olvide(Router $router) {
@@ -104,10 +106,10 @@ class LoginController {
 
         $alertas = [];
         $error = false;
-        $token = s($_GET['token']);
-
-        // Buscar usuario por su token
-        $usuario = Usuario::where('token', $token);
+        // Buscar usuario por su token. Sin token no se busca:
+        // las cuentas ya confirmadas lo tienen vacío y coincidirían
+        $token = $_GET['token'] ?? '';
+        $usuario = $token ? Usuario::where('token', $token) : null;
 
 
         if(empty($usuario)){
@@ -116,7 +118,7 @@ class LoginController {
             $error = true;
         } 
 
-        if($_SERVER['REQUEST_METHOD'] === 'POST'){
+        if($usuario && $_SERVER['REQUEST_METHOD'] === 'POST'){
             // Leer el nuevo password 
             $nuevoPassword = new Usuario($_POST);
             $alertas = $nuevoPassword->validarPassword();
@@ -155,7 +157,10 @@ class LoginController {
 
         if($_SERVER['REQUEST_METHOD'] === 'POST') {
             
-            $usuario->sincronizar($_POST);
+            // Solo los datos del formulario: así nadie puede enviar admin o confirmado
+            foreach(['nombre', 'apellido', 'email', 'telefono', 'password'] as $campo) {
+                $usuario->$campo = $_POST[$campo] ?? '';
+            }
             $alertas = $usuario->validarNuevaCuenta();
             
             // Revisar que alerta esté vacío
@@ -180,7 +185,7 @@ class LoginController {
                    $resultado = $usuario->guardar();
 
                    if($resultado) {
-                       header('Location: /mensaje');
+                       redirigir('/mensaje');
                    }
                 }
             }
@@ -201,9 +206,8 @@ class LoginController {
     public static function confirmar(Router $router){
         $alertas = [];
 
-        $token = s($_GET['token']);
-
-        $usuario = Usuario::where('token', $token);
+        $token = $_GET['token'] ?? '';
+        $usuario = $token ? Usuario::where('token', $token) : null;
         
         if(empty($usuario)){
             // Mostrar mensaje de error

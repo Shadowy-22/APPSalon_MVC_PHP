@@ -5,7 +5,7 @@
         id="nombre"
         placeholder="Nombre Servicio"
         name="nombre"
-        value="<?php echo $servicio->nombre; ?>"
+        value="<?php echo s($servicio->nombre); ?>"
     />
 </div>
 
@@ -16,6 +16,6 @@
         id="precio"
         placeholder="Precio Servicio"
         name="precio"
-        value="<?php echo $servicio->precio; ?>"
+        value="<?php echo s($servicio->precio); ?>"
     />
 </div>

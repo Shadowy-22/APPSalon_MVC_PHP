@@ -14,40 +14,52 @@ class APIController {
     }
 
     public static function guardar() {
-        
+        isAuth();
+
+        // El dueño de la cita sale de la sesión, no del formulario
+        $cita = new Cita([
+            'fecha' => $_POST['fecha'] ?? '',
+            'hora' => $_POST['hora'] ?? '',
+            'usuarioId' => $_SESSION['id']
+        ]);
+
+        // JavaScript ya valida, pero se puede saltear: el servidor vuelve a revisar todo
+        $idServicios = array_unique(explode(',', $_POST['servicios'] ?? ''));
+
+        if(!$cita->esValida() || !Servicio::existenTodos($idServicios)) {
+            http_response_code(422);
+            echo json_encode(['resultado' => false]);
+            return;
+        }
+
         // Almacena la Cita y devuelve la ID
-        $cita = new Cita($_POST);
         $resultado = $cita->guardar();
-        
         $id = $resultado['id'];
 
-        // Almacena los Servicios con el ID de la Cita 
-        $idServicios = explode(',', $_POST['servicios']);
+        // Almacena los Servicios con el ID de la Cita
         foreach($idServicios as $idServicio) {
-            $args = [
+            $citaServicio = new CitasServicios([
                 'citaId' => $id,
                 'servicioId' => $idServicio
-            ];
-            $citaServicio = new CitasServicios($args);
+            ]);
             $citaServicio->guardar();
         }
-        
+
         echo json_encode(['resultado' => $resultado]);
     }
 
     public static function eliminar() {
-        if($_SERVER['REQUEST_METHOD'] === 'POST'){
-            $id = $_POST['id'];
+        isAdmin();
 
-            if(filter_var($id, FILTER_VALIDATE_INT)){
-                $cita = Cita::find($id);
-            }
-            
-            if($cita){
-                $cita->eliminar();
-            }
-            
-            header('Location:' . $_SERVER['HTTP_REFERER']);
+        $id = filter_var($_POST['id'] ?? '', FILTER_VALIDATE_INT);
+        $cita = $id ? Cita::find($id) : null;
+
+        if($cita) {
+            $cita->eliminar();
         }
+
+        // Vuelve al día que se estaba mirando
+        $fecha = $cita->fecha ?? date('Y-m-d');
+        redirigir('/admin?fecha=' . $fecha);
     }
 }

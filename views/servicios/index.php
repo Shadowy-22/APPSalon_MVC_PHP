@@ -8,8 +8,8 @@
 <ul class="servicios">
     <?php foreach($servicios as $servicio): ?>
         <li>
-            <p>Nombre: <span><?php echo $servicio->nombre ?></span></p>
-            <p>Precio: $<span><?php echo $servicio->precio ?></span></p>
+            <p>Nombre: <span><?php echo s($servicio->nombre) ?></span></p>
+            <p>Precio: $<span><?php echo s($servicio->precio) ?></span></p>
         </li>
 
         <div class="acciones">
