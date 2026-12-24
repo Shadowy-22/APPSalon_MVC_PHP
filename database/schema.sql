@@ -1,0 +1,37 @@
+-- Estructura de la base de datos de AppSalon.
+CREATE DATABASE IF NOT EXISTS appsalon CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE appsalon;
+
+CREATE TABLE usuarios (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(60) NOT NULL,
+    apellido VARCHAR(60) NOT NULL,
+    email VARCHAR(120) NOT NULL UNIQUE,
+    password CHAR(60) NOT NULL,
+    telefono VARCHAR(20) NOT NULL,
+    admin TINYINT(1) NOT NULL DEFAULT 0,
+    confirmado TINYINT(1) NOT NULL DEFAULT 0,
+    token VARCHAR(64) NULL
+);
+
+CREATE TABLE servicios (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    nombre VARCHAR(60) NOT NULL,
+    precio DECIMAL(5, 2) NOT NULL
+);
+
+CREATE TABLE citas (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    fecha DATE NOT NULL,
+    hora TIME NOT NULL,
+    usuarioId INT UNSIGNED NOT NULL,
+    FOREIGN KEY (usuarioId) REFERENCES usuarios (id) ON DELETE CASCADE
+);
+
+CREATE TABLE citas_servicios (
+    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    citaId INT UNSIGNED NOT NULL,
+    servicioId INT UNSIGNED NOT NULL,
+    FOREIGN KEY (citaId) REFERENCES citas (id) ON DELETE CASCADE,
+    FOREIGN KEY (servicioId) REFERENCES servicios (id) ON DELETE CASCADE
+);
